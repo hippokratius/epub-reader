@@ -1,0 +1,117 @@
+name: Wöchentliches Release
+
+on:
+  schedule:
+    # Montags 04:00 UTC.
+    - cron: '0 4 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Release bauen und veröffentlichen
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: JDK 21 einrichten
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Gradle einrichten
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Version aus dem Datum ableiten
+        id: version
+        run: |
+          # versionName ist das Datum, versionCode dieselbe Zahl ohne Punkte — damit steigt er
+          # monoton und Android erkennt neuere Builds als Update.
+          NAME=$(date -u +%Y.%m.%d)
+          CODE=$(date -u +%Y%m%d)
+          {
+            echo "name=$NAME"
+            echo "code=$CODE"
+            echo "tag=v$NAME"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Unit-Tests
+        run: ./gradlew testDebugUnitTest
+
+      - name: Keystore entpacken
+        id: keystore
+        # Ohne hinterlegten Keystore entsteht ein unsigniertes APK. Das ist Absicht: das Release
+        # soll auch ohne eingerichtete Secrets durchlaufen, nur eben nicht installierbar sein.
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+            echo "path=$RUNNER_TEMP/release.jks" >> "$GITHUB_OUTPUT"
+            echo "signed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::Kein KEYSTORE_BASE64 gesetzt — das Release-APK bleibt unsigniert."
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Release-APK bauen
+        env:
+          KEYSTORE_FILE: ${{ steps.keystore.outputs.path }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          ./gradlew assembleRelease \
+            -PappVersionName=${{ steps.version.outputs.name }} \
+            -PappVersionCode=${{ steps.version.outputs.code }}
+
+      - name: APK benennen
+        id: apk
+        run: |
+          SRC=$(find app/build/outputs/apk/release -name '*.apk' -print -quit)
+          if [ -z "$SRC" ]; then
+            echo "::error::Es wurde kein APK gebaut."
+            exit 1
+          fi
+          DEST="epub-reader-${{ steps.version.outputs.name }}.apk"
+          mv "$SRC" "$DEST"
+          echo "path=$DEST" >> "$GITHUB_OUTPUT"
+
+      - name: Keystore entfernen
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release.jks"
+
+      - name: Release veröffentlichen
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+          VERSION: ${{ steps.version.outputs.name }}
+          SIGNED: ${{ steps.keystore.outputs.signed }}
+          APK: ${{ steps.apk.outputs.path }}
+        run: |
+          # Die Notizen kommen aus einer Datei: inline im YAML würde die Blockeinrückung
+          # mitwandern und Markdown alles als Codeblock rendern.
+          {
+            echo "Automatischer wöchentlicher Build vom $VERSION."
+            echo
+            if [ "$SIGNED" = "true" ]; then
+              echo "Signiertes Release-APK."
+            else
+              echo "**Unsigniert** — vor der Installation selbst signieren, oder die Secrets"
+              echo '`KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS` und `KEY_PASSWORD` hinterlegen.'
+            fi
+            echo
+            echo "Commit: \`$GITHUB_SHA\`"
+          } > "$RUNNER_TEMP/notes.md"
+
+          # Ein manueller Lauf am selben Tag soll das Tagesrelease ersetzen, nicht daran scheitern.
+          gh release delete "$TAG" --yes --cleanup-tag 2>/dev/null || true
+
+          gh release create "$TAG" "$APK" \
+            --title "$TAG" \
+            --target "$GITHUB_SHA" \
+            --notes-file "$RUNNER_TEMP/notes.md"

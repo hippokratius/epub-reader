@@ -1,0 +1,57 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  # Ein neuer Push auf denselben Branch macht den laufenden Build überflüssig.
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Tests und Debug-Build
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: JDK 21 einrichten
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Gradle einrichten
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Unit-Tests
+        run: ./gradlew testDebugUnitTest
+
+      - name: Lint
+        run: ./gradlew lintDebug
+
+      - name: Debug-APK bauen
+        run: ./gradlew assembleDebug
+
+      - name: Testberichte sichern
+        # Auch bei roten Tests hochladen — sonst fehlt genau dann der Bericht, wenn er gebraucht wird.
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports
+          path: |
+            app/build/reports/tests/
+            app/build/reports/lint-results-debug.html
+          retention-days: 14
+
+      - name: Debug-APK sichern
+        uses: actions/upload-artifact@v4
+        with:
+          name: epub-reader-debug
+          path: app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 14

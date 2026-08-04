@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Readiums EpubNavigatorFragment setzt einen AppCompat-Kontext voraus. -->
+    <style name="Theme.EpubReader" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="android:statusBarColor">@android:color/transparent</item>
+    </style>
+
+    <style name="Theme.EpubReader.Reader" parent="Theme.EpubReader">
+        <item name="android:windowBackground">@android:color/white</item>
+    </style>
+
+</resources>
