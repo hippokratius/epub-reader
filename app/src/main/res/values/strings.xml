@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">EPUB Reader</string>
+
+    <!-- Bibliothek -->
+    <string name="library_title">Bibliothek</string>
+    <string name="library_empty_title">Noch keine Bücher</string>
+    <string name="library_empty_hint">Tippe auf das Plus, um ein EPUB zu importieren.</string>
+    <string name="library_import">EPUB importieren</string>
+    <string name="library_delete">Buch löschen</string>
+    <string name="library_delete_confirm">„%1$s“ wirklich aus der Bibliothek entfernen?</string>
+    <string name="library_progress">%1$d %% gelesen</string>
+    <string name="library_unread">Noch nicht begonnen</string>
+    <string name="library_cover_of">Cover von %1$s</string>
+    <string name="library_already_present">Dieses Buch ist bereits in der Bibliothek.</string>
+
+    <!-- Reader -->
+    <string name="reader_back">Zurück</string>
+    <string name="reader_toc">Kapitelübersicht</string>
+    <string name="reader_bookmarks">Lesezeichen</string>
+    <string name="reader_bookmark_add">Lesezeichen setzen</string>
+    <string name="reader_bookmark_remove">Lesezeichen entfernen</string>
+    <string name="reader_search">Im Buch suchen</string>
+    <string name="reader_settings">Darstellung</string>
+    <string name="reader_loading">Buch wird geöffnet …</string>
+
+    <!-- Lesezeichen -->
+    <string name="bookmarks_empty">Noch keine Lesezeichen in diesem Buch.</string>
+    <string name="bookmarks_delete">Lesezeichen löschen</string>
+    <string name="bookmarks_position">Position bei %1$d %%</string>
+
+    <!-- Kapitelübersicht -->
+    <string name="toc_empty">Dieses Buch enthält kein Inhaltsverzeichnis.</string>
+
+    <!-- Suche -->
+    <string name="search_hint">Suchbegriff</string>
+    <string name="search_clear">Eingabe löschen</string>
+    <string name="search_no_results">Keine Treffer für „%1$s“.</string>
+    <string name="search_results_count">%1$d Treffer</string>
+    <string name="search_failed">Die Suche ist fehlgeschlagen.</string>
+
+    <!-- Einstellungen -->
+    <string name="settings_layout">Lesemodus</string>
+    <string name="settings_layout_scroll">Scrollen</string>
+    <string name="settings_layout_paginated">Blättern</string>
+    <string name="settings_theme">Farbschema</string>
+    <string name="settings_theme_light">Hell</string>
+    <string name="settings_theme_sepia">Sepia</string>
+    <string name="settings_theme_dark">Dunkel</string>
+    <string name="settings_font_size">Schriftgröße</string>
+    <string name="settings_line_height">Zeilenabstand</string>
+    <string name="settings_publisher_styles">Verlagslayout verwenden</string>
+    <string name="settings_publisher_styles_hint">Aus, damit Schriftgröße und Zeilenabstand überall greifen.</string>
+    <string name="settings_reset">Zurücksetzen</string>
+
+    <!-- Fehler -->
+    <string name="error_import_failed">Die Datei konnte nicht importiert werden.</string>
+    <string name="error_not_an_epub">Das ist keine gültige EPUB-Datei.</string>
+    <string name="error_drm_protected">Kopiergeschützte Bücher (DRM) werden nicht unterstützt.</string>
+    <string name="error_open_failed">Das Buch konnte nicht geöffnet werden.</string>
+    <string name="error_dismiss">OK</string>
+</resources>

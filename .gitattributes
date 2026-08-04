@@ -1,0 +1,7 @@
+# Einheitliche Zeilenenden im Repository …
+* text=auto eol=lf
+
+# … außer bei den Windows-Skripten des Gradle-Wrappers, die CRLF brauchen.
+*.bat text eol=crlf
+
+gradle/wrapper/gradle-wrapper.jar binary
